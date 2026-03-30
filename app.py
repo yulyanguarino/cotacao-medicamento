@@ -3,6 +3,7 @@ import pandas as pd
 from datetime import datetime
 from banco import inicializar, ler_aba, salvar_aba
 
+# Inicializa planilhas
 inicializar()
 st.set_page_config(page_title="Cotação de Medicamentos", layout="centered")
 st.title("💊 Sistema de Cotação de Medicamentos")
@@ -73,13 +74,18 @@ elif menu == "Nova Cotação":
             # ICMS subtraído do valor unitário
             valor_final = valor_unitario * (1 - icms / 100)
             total = valor_final * quantidade
+
             df = ler_aba("cotacoes")
+
+            # Garantir que a coluna "data" exista
+            if "data" not in df.columns:
+                df["data"] = pd.NaT
 
             agora = datetime.now()
             nova = pd.DataFrame([[
                 produto, fornecedor, valor_unitario,
                 quantidade, icms, valor_final, total, agora
-            ]], columns=df.columns.tolist() + ["data"])
+            ]], columns=df.columns)
 
             df = pd.concat([df, nova], ignore_index=True)
             salvar_aba(df, "cotacoes")
