@@ -20,6 +20,10 @@ if menu == "Cadastrar Produto":
     st.header("Cadastro de Produto")
     produtos = ler_aba("produtos")
 
+    # Inicializa o estado do input
+    if "produto_input" not in st.session_state:
+        st.session_state["produto_input"] = ""
+
     with st.form("form_produto"):
         nome = st.text_input("Nome do produto", key="produto_input")
         submit_produto = st.form_submit_button("Salvar Produto")
@@ -34,13 +38,17 @@ if menu == "Cadastrar Produto":
                 produtos = pd.concat([produtos, novo], ignore_index=True)
                 salvar_aba(produtos, "produtos")
                 st.success("Produto cadastrado!")
-                # Limpar campo automaticamente
-                st.session_state.produto_input = ""
+                # Limpa o campo automaticamente
+                st.session_state["produto_input"] = ""
 
 # ---------------- FORNECEDORES ----------------
 elif menu == "Cadastrar Fornecedor":
     st.header("Cadastro de Fornecedor")
     fornecedores = ler_aba("fornecedores")
+
+    # Inicializa o estado do input
+    if "fornecedor_input" not in st.session_state:
+        st.session_state["fornecedor_input"] = ""
 
     with st.form("form_fornecedor"):
         nome = st.text_input("Nome do fornecedor", key="fornecedor_input")
@@ -56,8 +64,8 @@ elif menu == "Cadastrar Fornecedor":
                 fornecedores = pd.concat([fornecedores, novo], ignore_index=True)
                 salvar_aba(fornecedores, "fornecedores")
                 st.success("Fornecedor cadastrado!")
-                # Limpar campo automaticamente
-                st.session_state.fornecedor_input = ""
+                # Limpa o campo automaticamente
+                st.session_state["fornecedor_input"] = ""
 
 # ---------------- NOVA COTAÇÃO EM LOTE ----------------
 elif menu == "Nova Cotação em Lote":
