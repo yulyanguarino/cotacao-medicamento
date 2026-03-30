@@ -1,5 +1,6 @@
 import streamlit as st
 import pandas as pd
+from datetime import datetime
 from banco import inicializar, ler_aba, salvar_aba
 
 inicializar()
@@ -69,14 +70,16 @@ elif menu == "Nova Cotação":
         icms = st.number_input("ICMS (%)", min_value=0.0)
 
         if st.button("Salvar Cotação"):
-            valor_final = valor_unitario * (1- icms / 100)
+            # ICMS subtraído do valor unitário
+            valor_final = valor_unitario * (1 - icms / 100)
             total = valor_final * quantidade
-
             df = ler_aba("cotacoes")
+
+            agora = datetime.now()
             nova = pd.DataFrame([[
                 produto, fornecedor, valor_unitario,
-                quantidade, icms, valor_final, total
-            ]], columns=df.columns)
+                quantidade, icms, valor_final, total, agora
+            ]], columns=df.columns.tolist() + ["data"])
 
             df = pd.concat([df, nova], ignore_index=True)
             salvar_aba(df, "cotacoes")
@@ -90,18 +93,36 @@ elif menu == "Comparar Preços":
     if df.empty:
         st.warning("Nenhuma cotação cadastrada.")
     else:
-        produto = st.selectbox("Selecione o produto", df["produto"].unique())
-        filtro = df[df["produto"] == produto]
+        with st.form("form_comparacao"):
+            # limpar seleção automaticamente após cada comparação
+            produto = st.selectbox("Selecione o produto", df["produto"].unique())
+            submit_comparar = st.form_submit_button("Comparar")
 
-        st.subheader("Resultados")
-        st.dataframe(filtro)
+            if submit_comparar:
+                filtro = df[df["produto"] == produto]
 
-        # Melhor preço
-        melhor_linha = filtro.loc[filtro["valor_final"].idxmin()]
-        melhor_preco = melhor_linha["valor_final"]
-        melhor_fornecedor = melhor_linha["fornecedor"]
+                # filtrar por data
+                filtro['data'] = pd.to_datetime(filtro['data'], errors='coerce')
+                min_data = filtro['data'].min().date()
+                max_data = filtro['data'].max().date()
+                data_selecionada = st.date_input("Selecione a data da cotação",
+                                                 value=max_data,
+                                                 min_value=min_data,
+                                                 max_value=max_data)
+                filtro = filtro[filtro['data'].dt.date == data_selecionada]
 
-        st.markdown("### 🥇 Melhor opção encontrada")
-        st.write(f"💊 Produto: **{produto}**")
-        st.write(f"🏢 Fornecedor: **{melhor_fornecedor}**")
-        st.write(f"💰 Preço final: **R$ {melhor_preco:.2f}**")
+                if filtro.empty:
+                    st.warning("Nenhuma cotação encontrada para esta data.")
+                else:
+                    st.subheader("Resultados")
+                    st.dataframe(filtro.reset_index(drop=True))
+
+                    # Melhor preço
+                    melhor_linha = filtro.loc[filtro["valor_final"].idxmin()]
+                    melhor_preco = melhor_linha["valor_final"]
+                    melhor_fornecedor = melhor_linha["fornecedor"]
+
+                    st.markdown("### 🥇 Melhor opção encontrada")
+                    st.write(f"💊 Produto: **{produto}**")
+                    st.write(f"🏢 Fornecedor: **{melhor_fornecedor}**")
+                    st.write(f"💰 Preço final: **R$ {melhor_preco:.2f}**")
