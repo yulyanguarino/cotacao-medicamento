@@ -14,7 +14,7 @@ def inicializar():
             ]).to_excel(writer, sheet_name="cotacoes", index=False)
 
 def ler_aba(nome):
-    return pd.read_excel(ARQUIVO, sheet_name=nome, engine ="openpyxl")
+    return pd.read_excel(ARQUIVO, sheet_name=nome, engine="openpyxl")
 
 def salvar_aba(df, nome):
     with pd.ExcelWriter(ARQUIVO, engine="openpyxl", mode="a", if_sheet_exists="replace") as writer:
